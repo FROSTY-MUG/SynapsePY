@@ -1,0 +1,5 @@
+{
+  "name": "Synapse CFO Web OS",
+  "description": "AI-native operating system for finance teams, featuring SpendSense, PredictiveAR, and AI FP&A Studio for automated variance analysis and forecasting.",
+  "requestFramePermissions": ["camera"]
+}

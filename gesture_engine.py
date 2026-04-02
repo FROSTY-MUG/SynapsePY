@@ -73,11 +73,10 @@ async def frame_loop():
                     "is_clicking": False
                 }
 
-                is_scrolling = False
+                is_clicking = False
                 if results.hand_landmarks:
                     for hand_landmarks in results.hand_landmarks:
                         index_tip = hand_landmarks[8]
-                        middle_tip = hand_landmarks[12]
                         thumb_tip = hand_landmarks[4]
                         
                         tx, ty = index_tip.x, index_tip.y
@@ -85,32 +84,19 @@ async def frame_loop():
                         h, w, _ = image.shape
                         cv2.circle(image, (int(tx*w), int(ty*h)), 10, (0, 0, 255), -1)
                         cv2.circle(image, (int(thumb_tip.x*w), int(thumb_tip.y*h)), 10, (0, 255, 0), -1)
-                        cv2.circle(image, (int(middle_tip.x*w), int(middle_tip.y*h)), 10, (255, 0, 0), -1)
 
-                        dist_click = np.sqrt((index_tip.x - thumb_tip.x)**2 + (index_tip.y - thumb_tip.y)**2)
-                        dist_scroll = np.sqrt((index_tip.x - middle_tip.x)**2 + (index_tip.y - middle_tip.y)**2)
+                        dist = np.sqrt((index_tip.x - thumb_tip.x)**2 + (index_tip.y - thumb_tip.y)**2)
+                        is_clicking = dist < 0.05
                         
-                        is_clicking = dist_click < 0.04
-                        is_scrolling = dist_scroll < 0.04 and dist_click > 0.08
-                        
-                        # Dynamic Smoothing: Jitter reduction when clicking or scrolling
-                        if is_clicking:
-                            smooth_factor = 10.0 # High damping so we don't slip off the target
-                        elif is_scrolling:
-                            smooth_factor = 5.0 # Medium damping for smooth scrolling
-                        else:
-                            smooth_factor = 3.0 # Faster response for normal tracking
-                            
-                        curr_x = prev_x + (tx - prev_x) / smooth_factor
-                        curr_y = prev_y + (ty - prev_y) / smooth_factor
+                        curr_x = prev_x + (tx - prev_x) / SMOOTHING
+                        curr_y = prev_y + (ty - prev_y) / SMOOTHING
                         prev_x, prev_y = curr_x, curr_y
                         
                         gesture_data = {
                             "type": "move",
                             "x": curr_x,
                             "y": curr_y,
-                            "is_clicking": bool(is_clicking),
-                            "is_scrolling": bool(is_scrolling)
+                            "is_clicking": bool(is_clicking)
                         }
 
                 if CONNECTED_CLIENTS:
@@ -125,7 +111,7 @@ async def frame_loop():
                     for ws in disconnected:
                         CONNECTED_CLIENTS.remove(ws)
 
-                cv2.putText(image, f"Click: {bool(is_clicking)} | Scroll: {bool(is_scrolling)}", (10, 30), 
+                cv2.putText(image, f"Click: {bool(is_clicking)}", (10, 30), 
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
                 cv2.imshow('Synapse OS Gesture Engine', image)
                 

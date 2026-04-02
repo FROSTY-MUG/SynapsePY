@@ -9,6 +9,8 @@ import {
   calculate
 } from "./tools";
 import { answerWithRAG } from "./rag";
+import { db } from "@/lib/firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 
 const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY! });
 
@@ -103,7 +105,7 @@ const tools = [
 
 export type AgentType = 'auditor' | 'fpa' | 'treasurer';
 
-export async function orchestrateCFO(query: string, orgId: string, agentType: AgentType = 'fpa') {
+export async function orchestrateCFO(query: string, orgId: string, agentType: AgentType = 'fpa', threadId: string) {
   const agentInstructions = {
     auditor: "You are the Auditor Agent. Your goal is to scan for anomalies, policy violations, and suspicious transactions. Use 'get_recent_anomalies' to find issues, 'flag_transaction' to mark them, and 'answerWithRAG' for policy context.",
     fpa: "You are the FP&A Agent. Your goal is to perform variance analysis, forecasting, and budget tracking. Use 'get_ledger_balance' to get financial data, 'query_tax_code' for tax implications, 'calculate' for math, and 'answerWithRAG' for historical context.",
@@ -111,6 +113,16 @@ export async function orchestrateCFO(query: string, orgId: string, agentType: Ag
   };
 
   const systemInstruction = agentInstructions[agentType] + " You follow the ReAct (Reason-Act) pattern: Think about what to do, take an action by calling a tool, observe the result, and iterate until you can provide a final answer. Always explain your reasoning.";
+
+  // Load state
+  const threadRef = doc(db, 'threads', threadId);
+  const threadDoc = await getDoc(threadRef);
+  let history = threadDoc.exists() ? threadDoc.data().history : [];
+  
+  // Prune history to keep only the last 10 messages
+  if (history.length > 10) {
+    history = history.slice(-10);
+  }
 
   try {
     // Determine model and config based on query complexity/agent
@@ -130,7 +142,7 @@ export async function orchestrateCFO(query: string, orgId: string, agentType: Ag
     const chat = ai.chats.create({
       model,
       config,
-      history: []
+      history
     });
 
     let response = await chat.sendMessage({ message: `User Query: ${query} (OrgId: ${orgId})` });
@@ -174,6 +186,9 @@ export async function orchestrateCFO(query: string, orgId: string, agentType: Ag
         }))
       });
     }
+
+    // Save state
+    await setDoc(threadRef, { history: await chat.getHistory() }, { merge: true });
 
     return response.text || "I've processed your request but couldn't generate a final narrative.";
   } catch (error) {

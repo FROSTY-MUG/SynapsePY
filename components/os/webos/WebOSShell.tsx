@@ -14,8 +14,7 @@ import {
   LayoutDashboard,
   Folder,
   FileText,
-  File,
-  Hand // Added Hand for gesture toggle
+  File
 } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
@@ -30,10 +29,21 @@ import AppDrawer from './AppDrawer';
 import GestureBridge from './GestureBridge';
 
 export default function WebOSShell() {
+  // Mock Profile for Blackrock CFO (IIT Roorkee COMET 2026 / FinCortex x Zaggle)
+  const MOCK_USER = {
+    uid: 'blackrock-cfo-mock-001',
+    email: 'larry.fink@blackrock.com',
+    displayName: 'Larry Fink (CFO)',
+    role: 'admin',
+    orgId: 'blk_equity_2026',
+    backgroundUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop',
+    createdAt: new Date().toISOString()
+  };
+
   const fileSystem = useFileSystem();
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [isLocked, setIsLocked] = useState(false);
+  const [user, setUser] = useState<any>(MOCK_USER); // Initialize with mock user
+  const [loading, setLoading] = useState(false); // Force loading off
+  const [isLocked, setIsLocked] = useState(false); // Ensure starting unlocked
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [openApps, setOpenApps] = useState<AppId[]>([]);
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
@@ -44,23 +54,6 @@ export default function WebOSShell() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [time, setTime] = useState(new Date());
-  const [isGestureStarting, setIsGestureStarting] = useState(false);
-
-  const handleStartGestureEngine = async () => {
-    if (isGestureStarting) return;
-    try {
-      setIsGestureStarting(true);
-      await fetch('/api/gesture', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'start' }),
-      });
-    } catch (error) {
-      console.error('Failed to start gesture engine:', error);
-    } finally {
-      setTimeout(() => setIsGestureStarting(false), 2000); // feedback delay
-    }
-  };
 
   // Hand tracking state and logic is now managed by GestureBridge
 
@@ -104,7 +97,8 @@ export default function WebOSShell() {
           setLoading(false);
         }
       } else {
-        setUser(null);
+        // If not signed in, maintain the Blackrock mock user instead of nulling out
+        if (!user) setUser(MOCK_USER);
         setLoading(false);
       }
     });
@@ -322,16 +316,6 @@ export default function WebOSShell() {
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4 text-zinc-400">
-            <button 
-              onClick={handleStartGestureEngine}
-              disabled={isGestureStarting}
-              className={`hover:text-white transition-colors flex items-center gap-2 ${isGestureStarting ? 'animate-pulse text-blue-400' : ''}`}
-              title="Start Gesture Engine"
-            >
-              <Hand size={16} />
-              {isGestureStarting && <span className="text-[10px] font-bold tracking-widest uppercase">Initializing</span>}
-            </button>
-            <div className="w-px h-3 bg-white/10 mx-1" />
             <Wifi size={16} />
             <Volume2 size={16} />
             <Bell size={16} className="text-amber-500" />

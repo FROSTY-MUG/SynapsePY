@@ -9,16 +9,13 @@ interface GestureData {
   x: number;
   y: number;
   is_clicking: boolean;
-  is_scrolling?: boolean;
 }
 
 export default function GestureBridge() {
   const [isConnected, setIsConnected] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
   const [isClicking, setIsClicking] = useState(false);
-  const [isScrolling, setIsScrolling] = useState(false);
   const lastClickRef = useRef(false);
-  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     let ws: WebSocket;
@@ -52,27 +49,6 @@ export default function GestureBridge() {
             // Dispatch to both the target element AND the window
             const target = document.elementFromPoint(viewportX, viewportY);
             if (target) target.dispatchEvent(mouseMoveEvent);
-
-            // Handle Scrolling
-            if (data.is_scrolling) {
-              const dy = viewportY - lastScrollYRef.current;
-              // Smooth scroll deadzone
-              if (Math.abs(dy) > 1 && target) {
-                const wheelEvent = new WheelEvent('wheel', {
-                  bubbles: true,
-                  cancelable: true,
-                  view: window,
-                  deltaY: dy * 3, // Scroll speed multiplier
-                  clientX: viewportX,
-                  clientY: viewportY
-                });
-                target.dispatchEvent(wheelEvent);
-              }
-              setIsScrolling(true);
-            } else {
-              setIsScrolling(false);
-            }
-            lastScrollYRef.current = viewportY;
 
             // Handle Clicks
             if (data.is_clicking && !lastClickRef.current) {
@@ -156,21 +132,11 @@ export default function GestureBridge() {
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
           >
             {/* Outer Ring */}
-            <div className={`absolute inset-0 rounded-full border-2 border-blue-500/50 backdrop-blur-md transition-transform ${isClicking ? 'scale-75 bg-blue-500/20' : isScrolling ? 'scale-y-150 scale-x-75 border-emerald-500/50' : 'scale-100'}`} />
+            <div className={`absolute inset-0 rounded-full border-2 border-blue-500/50 backdrop-blur-md transition-transform ${isClicking ? 'scale-75 bg-blue-500/20' : 'scale-100'}`} />
             
             {/* Center Point */}
-            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full ${isClicking ? 'bg-white' : isScrolling ? 'bg-emerald-400' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]'}`} />
+            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full ${isClicking ? 'bg-white' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]'}`} />
             
-            {/* Scroll Indication */}
-            {isScrolling && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, y: [ -5, 5, -5 ] }}
-                transition={{ duration: 1, repeat: Infinity }}
-                className="absolute top-[120%] left-1/2 -translate-x-1/2 w-1 h-3 bg-emerald-500/50 rounded-full"
-              />
-            )}
-
             {/* Click Ripple */}
             {isClicking && (
               <motion.div 

@@ -81,8 +81,8 @@ export default function Dashboard({ user, liveFeed }: { user: any, liveFeed: any
     <div className="space-y-8">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-4xl font-black tracking-tighter">Synapse Dashboard</h2>
-          <p className="text-zinc-500 text-sm font-medium">Real-time financial overview and operational insights.</p>
+          <h2 className="text-4xl font-black tracking-tighter">Blackrock Control Center</h2>
+          <p className="text-zinc-500 text-sm font-medium">Real-time macro equity, operational liquidity, and FinCortex insights.</p>
         </div>
         <div className="flex gap-2">
           <button className="px-4 py-2 bg-zinc-900 rounded-lg text-sm font-medium border border-zinc-800 hover:bg-zinc-800 transition-colors">Export Report</button>
@@ -95,10 +95,10 @@ export default function Dashboard({ user, liveFeed }: { user: any, liveFeed: any
       {/* Financial Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: 'Total Revenue', value: '$124.5M', icon: TrendingUp, positive: true, change: '+12.4%' },
-          { label: 'Operating Expenses', value: '$84.2M', icon: DollarSign, positive: false, change: '-4.2%' },
-          { label: 'Active Employees', value: '1,242', icon: Users, positive: true, change: '+24 This month' },
-          { label: 'Corporate Accounts', value: '14', icon: Briefcase, positive: true, change: 'Stable' },
+          { label: 'EBITDA (TTM)', value: '$482.4M', icon: TrendingUp, positive: true, change: '+12.4%' },
+          { label: 'Total Equity', value: '$1.8B', icon: Landmark, positive: true, change: '+5.2%' },
+          { label: 'Quick Ratio', value: '1.42', icon: Activity, positive: false, change: '-0.08' },
+          { label: 'Active Employees', value: '14,242', icon: Users, positive: true, change: '+124 YTD' },
         ].map((stat, i) => (
           <div key={i} className="bg-black/40 backdrop-blur-xl p-6 rounded-2xl border border-white/5 hover:border-white/20 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.4)] relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -162,6 +162,39 @@ export default function Dashboard({ user, liveFeed }: { user: any, liveFeed: any
         {/* Stock Analysis & Currency */}
         <div className="space-y-6">
           <StockAnalysisWidget />
+
+          <div className="bg-gradient-to-br from-indigo-900/20 to-purple-900/20 backdrop-blur-2xl p-6 rounded-3xl border border-indigo-500/20 shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-black text-sm uppercase tracking-widest text-indigo-400 flex items-center gap-2">
+                <CreditCard size={16} /> Zaggle Spend Intel
+              </h3>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+              </span>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="p-3 bg-black/40 rounded-xl border border-white/5 flex justify-between items-center">
+                <div>
+                  <p className="text-xs text-zinc-400 font-bold uppercase">Active Corp Cards</p>
+                  <p className="text-xl font-black">2,491</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-zinc-400 font-bold uppercase">Pending Appr</p>
+                  <p className="text-xl font-black text-amber-500">14</p>
+                </div>
+              </div>
+              
+              <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/20">
+                <div className="flex items-center gap-2 mb-1">
+                  <ShieldAlert size={14} className="text-rose-500" />
+                  <p className="text-xs font-bold text-rose-500 uppercase">Anomaly Detected</p>
+                </div>
+                <p className="text-xs text-zinc-300">Multiple out-of-policy weekend SaaS charges on Card ending in #4091 (Sales Dept).</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

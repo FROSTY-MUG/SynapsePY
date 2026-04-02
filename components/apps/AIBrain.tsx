@@ -21,8 +21,9 @@ export default function AIBrain({ user }: { user: any }) {
   const [query, setQuery] = useState('');
   const [agentType, setAgentType] = useState<AgentType>('fpa');
   const [messages, setMessages] = useState<any[]>([
-    { role: 'assistant', content: "Hello! I'm your Synapse AI CFO. I can help you analyze spend, predict cash flow, or generate financial reports. What's on your mind today?" }
+    { role: 'assistant', content: "I am your Synapse AI CFO, powered by Blackrock Intelligence. I integrate live Google Search macroeconomic data and RAG over your corporate ledger. What would you like to model or analyze today?" }
   ]);
+  const [threadId] = useState(() => Math.random().toString(36).substring(7));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export default function AIBrain({ user }: { user: any }) {
     setLoading(true);
 
     try {
-      const response = await orchestrateCFO(query, user.orgId, agentType);
+      const response = await orchestrateCFO(query, user?.orgId || 'demo-org', agentType, threadId);
       setMessages(prev => [...prev, { role: 'assistant', content: response }]);
     } catch (error) {
       setMessages(prev => [...prev, { role: 'assistant', content: "I'm sorry, I encountered an error while processing your request." }]);
@@ -65,8 +66,10 @@ export default function AIBrain({ user }: { user: any }) {
                 <Bot size={24} />
               </div>
               <div>
-                <h3 className="font-bold">CFO Assistant</h3>
-                <p className="text-[10px] text-emerald-500 font-black uppercase tracking-widest">Online • AI-Powered</p>
+                <h3 className="font-bold">Blackrock CFO Intelligence Core</h3>
+                <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest flex items-center gap-1">
+                  <Sparkles size={10} /> Live Macro Grounding • Active
+                </p>
               </div>
             </div>
             

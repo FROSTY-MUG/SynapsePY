@@ -63,22 +63,32 @@ export default function AIFPNAStudio({ user }: { user: any }) {
   const [narrative, setNarrative] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState<'revenue' | 'opex' | 'ebitda'>('revenue');
+  const [scenario, setScenario] = useState<'base' | 'rate_hike' | 'inflation'>('base');
 
-  // Calculate Variances
+  const adjustedData = useMemo(() => {
+    return data.map(item => {
+      let fCast = item.forecast;
+      if (scenario === 'rate_hike') fCast = item.forecast * 0.92; // 8% drag
+      if (scenario === 'inflation') fCast = item.forecast * 0.95; // 5% drag
+      return { ...item, forecast: fCast };
+    });
+  }, [data, scenario]);
+
+  // Calculate Variances using adjustedData
   const varianceData = useMemo(() => {
-    return data.map(item => ({
+    return adjustedData.map(item => ({
       ...item,
       budgetVariance: item.actual - item.budget,
       budgetVariancePct: ((item.actual - item.budget) / item.budget) * 100,
       forecastVariance: item.actual - item.forecast,
       forecastVariancePct: ((item.actual - item.forecast) / item.forecast) * 100,
     }));
-  }, [data]);
+  }, [adjustedData]);
 
   const totals = useMemo(() => {
-    const actual = data.reduce((acc, curr) => acc + curr.actual, 0);
-    const budget = data.reduce((acc, curr) => acc + curr.budget, 0);
-    const forecast = data.reduce((acc, curr) => acc + curr.forecast, 0);
+    const actual = adjustedData.reduce((acc, curr) => acc + curr.actual, 0);
+    const budget = adjustedData.reduce((acc, curr) => acc + curr.budget, 0);
+    const forecast = adjustedData.reduce((acc, curr) => acc + curr.forecast, 0);
     return {
       actual,
       budget,
@@ -86,7 +96,7 @@ export default function AIFPNAStudio({ user }: { user: any }) {
       variance: actual - budget,
       variancePct: ((actual - budget) / budget) * 100
     };
-  }, [data]);
+  }, [adjustedData]);
 
   const generateNarrative = async () => {
     setIsGenerating(true);
@@ -129,10 +139,10 @@ export default function AIFPNAStudio({ user }: { user: any }) {
             <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-500">
               <BarChart3 size={20} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-500">Intelligence Core</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-500">FP&A Intelligence (AOT Active)</span>
           </div>
-          <h2 className="text-5xl font-black tracking-tighter leading-none mb-2">FP&A Studio</h2>
-          <p className="text-zinc-500 max-w-md">Anomaly tracking, rolling forecasts, and scenario stress-testing.</p>
+          <h2 className="text-5xl font-black tracking-tighter leading-none mb-2">FP&A AOT STUDIO</h2>
+          <p className="text-zinc-500 max-w-md">Ahead Of Time (AOT) anomaly tracking, rolling forecasts, and scenario stress-testing.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <button 
@@ -191,6 +201,26 @@ export default function AIFPNAStudio({ user }: { user: any }) {
                       className={`px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${selectedMetric === m ? 'bg-zinc-800 text-white shadow-inner' : 'text-zinc-500 hover:text-zinc-300'}`}
                     >
                       {m}
+                    </button>
+                  ))}
+                </div>
+                
+                {/* AOT Scenario Toggles */}
+                <div className="flex bg-rose-500/10 p-1 rounded-xl border border-rose-500/20 self-end">
+                  <span className="text-[10px] font-black uppercase text-rose-500 px-3 py-2 flex items-center gap-1">
+                    <Activity size={12} /> AOT Stress Test
+                  </span>
+                  {[
+                    { id: 'base', label: 'Base' },
+                    { id: 'rate_hike', label: 'Fed +50bps' },
+                    { id: 'inflation', label: 'CPI Spike' }
+                  ].map(scen => (
+                    <button 
+                      key={scen.id}
+                      onClick={() => setScenario(scen.id as 'base' | 'rate_hike' | 'inflation')}
+                      className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-lg transition-all ${scenario === scen.id ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'text-rose-500/60 hover:text-rose-400'}`}
+                    >
+                      {scen.label}
                     </button>
                   ))}
                 </div>
